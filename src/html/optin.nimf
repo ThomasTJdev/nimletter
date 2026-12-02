@@ -24,24 +24,20 @@
     <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/roboto-v47-latin-500.woff2" crossorigin/>
 
     <link rel="stylesheet" href="/assets/css/main.css">
-    #
-    # # Optional brand color for the Subscribe button, e.g. SUBSCRIBE_BUTTON_COLOR="#0000dd".
-    # # Only a hex color (#rgb, #rrggbb or #rrggbbaa) is accepted, so the value
-    # # can never inject other CSS. Unset or invalid keeps the default blue.
-    # let buttonColor = getEnv("SUBSCRIBE_BUTTON_COLOR")
-    # let buttonColorValid = buttonColor.len() in [4, 7, 9] and buttonColor[0] == '#' and buttonColor[1 .. ^1].allCharsInSet(HexDigits)
-    # if buttonColorValid:
-    <style>
-      # const bb = """#work.subscribe .buttonSubscribe { background-color: ${buttonColor}; border-color: ${buttonColor}; }"""
-      ${bb}
-    </style>
-    # end if
+    <style> #work.subscribe .buttonSubscribe { background-color: #0000dd; border-color: #0000dd; }</style>
     # if embed:
     <style>
-      /* Embed mode: blend into the host page */
-      html, body.mainbody.embed { background: transparent; }
-      body.mainbody.embed .content.notLoggedIn { padding: 0; }
-      body.mainbody.embed #work.subscribe { margin: 0 auto; }
+      /* Embed mode: blend into the host page. The form fills the iframe
+         width (centered), so it sits naturally inside a card. */
+      html, body.mainbody.embed { background: transparent; overflow-x: hidden; }
+      body.mainbody.embed .content.notLoggedIn { padding: 0; margin: 0; max-width: none; }
+      body.mainbody.embed #work.subscribe { max-width: none; margin: 0; }
+      body.mainbody.embed #work.subscribe .error p,
+      body.mainbody.embed #work.subscribe .success p { margin: 0 0 16px; }
+      body.mainbody.embed #work.subscribe input,
+      body.mainbody.embed #work.subscribe button { width: 100%; max-width: none; box-sizing: border-box; }
+      body.mainbody.embed #work.subscribe .mb20 { margin-bottom: 0; }
+      body.mainbody.embed .recaptchaWrap { margin: 0 auto 20px !important; }
     </style>
     # end if
     <script>
