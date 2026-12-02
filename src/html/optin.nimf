@@ -2,7 +2,7 @@
 #
 #
 #
-#proc nimfOptinSubscribe(signupForm: bool, errMsg, successMsg: string, listUUID = ""): string =
+#proc nimfOptinSubscribe(signupForm: bool, errMsg, successMsg: string, listUUID = "", embed = false): string =
 #
 # var pageName = "Nimletter, drip it!"
 # let conn = pg.borrow()
@@ -24,6 +24,25 @@
     <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/roboto-v47-latin-500.woff2" crossorigin/>
 
     <link rel="stylesheet" href="/assets/css/main.css">
+    #
+    # # Optional brand color for the Subscribe button, e.g. SUBSCRIBE_BUTTON_COLOR="#0000dd".
+    # # Only a hex color (#rgb, #rrggbb or #rrggbbaa) is accepted, so the value
+    # # can never inject other CSS. Unset or invalid keeps the default blue.
+    # let buttonColor = getEnv("SUBSCRIBE_BUTTON_COLOR")
+    # let buttonColorValid = buttonColor.len() in [4, 7, 9] and buttonColor[0] == '#' and buttonColor[1 .. ^1].allCharsInSet(HexDigits)
+    # if buttonColorValid:
+    <style>
+      #work.subscribe .buttonSubscribe { background-color: ${buttonColor}; border-color: ${buttonColor}; }
+    </style>
+    # end if
+    # if embed:
+    <style>
+      /* Embed mode: blend into the host page */
+      html, body.mainbody.embed { background: transparent; }
+      body.mainbody.embed .content.notLoggedIn { padding: 0; }
+      body.mainbody.embed #work.subscribe { margin: 0 auto; }
+    </style>
+    # end if
     <script>
       document.addEventListener("DOMContentLoaded", function() {
         const buttonSubscribe = document.querySelector("#subscribeName");
@@ -33,10 +52,13 @@
       });
     </script>
   </head>
-  <body class="mainbody white">
+  # let bodyClass = if embed: "mainbody embed" else: "mainbody white"
+  <body class="${bodyClass}">
     <main>
       <div class="content notLoggedIn">
+        # if not embed:
         <h1 id="heading" class="center" style="font-weight: 500;">${pageName}</h1>
+        # end if
         <div id="work" class="subscribe">
           # if errMsg != "":
           <div class="error center">
@@ -46,7 +68,7 @@
           <div class="success center">
             <p>Perfect! Thank you for subscribing!</p>
           </div>
-          # else:
+          # elif not embed:
           <div>
             <p>Click the subscribe button<br>below to get started!</p>
           </div>
@@ -57,6 +79,9 @@
               <input type="text" name="name" placeholder="Name" required id="subscribeName">
               <input type="email" name="email" placeholder="Email" required id="subscribeEmail">
               <input type="text" name="username_second" placeholder="Name" class="hideme" id="subscribeUsernameSecond">
+              # if embed:
+              <input type="hidden" name="embed" value="1">
+              # end if
             </div>
             # let recaptchaSiteKey = getEnv("GOOGLE_RECAPTCHA_SITE_KEY")
             # if recaptchaSiteKey.len() > 0 and recaptchaSiteKey != "NONE":

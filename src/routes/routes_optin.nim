@@ -128,7 +128,10 @@ proc(request: Request) =
 
 optinRouter.get("/subscribe/@listUUID",
 proc(request: Request) =
-  resp Http200, nimfOptinSubscribe(true, "", "", listUUID = @"listUUID")
+  # ?embed=1 renders a bare form (no heading, no intro, transparent
+  # background) so the page can be placed in an iframe on another site.
+  let embed = @"embed" == "1"
+  resp Http200, nimfOptinSubscribe(true, "", "", listUUID = @"listUUID", embed = embed)
 )
 
 
@@ -139,16 +142,22 @@ proc(request: Request) =
     email = @"email"
     name  = @"name"
     lists = @"lists".split(",")
+    # Embed mode travels with the form as a hidden field, so the
+    # success/error page is rendered bare as well.
+    embed = @"embed" == "1"
+    # Keep the list UUIDs, so a retry after an error (e.g. invalid
+    # captcha) still posts to the same lists.
+    listUUIDs = @"lists"
 
   if @"username_second" != "":
-    resp Http200, nimfOptinSubscribe(true, "", "")
+    resp Http200, nimfOptinSubscribe(true, "", "", listUUID = listUUIDs, embed = embed)
 
   if not email.isValidEmail():
-    resp Http400, nimfOptinSubscribe(true, "Invalid email", "")
+    resp Http400, nimfOptinSubscribe(true, "Invalid email", "", listUUID = listUUIDs, embed = embed)
 
   #when not defined(dev):
   if not checkReCaptcha(@"g-recaptcha-response", request.ip):
-    resp Http400, nimfOptinSubscribe(true, "Invalid captcha", "")
+    resp Http400, nimfOptinSubscribe(true, "Invalid captcha", "", listUUID = listUUIDs, embed = embed)
 
 
   var
@@ -198,10 +207,10 @@ proc(request: Request) =
 
     # Return generic success regardless — avoids leaking whether the address
     # was already known.
-    resp Http200, nimfOptinSubscribe(false, "", "Success")
+    resp Http200, nimfOptinSubscribe(false, "", "Success", listUUID = listUUIDs, embed = embed)
 
   if not createSuccess:
-    resp Http200, nimfOptinSubscribe(false, "", "Success")
+    resp Http200, nimfOptinSubscribe(false, "", "Success", listUUID = listUUIDs, embed = embed)
 
   if listsData.requireOptIn:
     emailOptinSend(email, name, userID)
@@ -221,7 +230,7 @@ proc(request: Request) =
 
   parseWebhookEvent(contact_created, data)
 
-  resp Http200, nimfOptinSubscribe(false, "", "Success")
+  resp Http200, nimfOptinSubscribe(false, "", "Success", listUUID = listUUIDs, embed = embed)
 )
 
 optinRouter.get("/unsubscribe",
