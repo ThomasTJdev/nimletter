@@ -32,7 +32,8 @@
     # let buttonColorValid = buttonColor.len() in [4, 7, 9] and buttonColor[0] == '#' and buttonColor[1 .. ^1].allCharsInSet(HexDigits)
     # if buttonColorValid:
     <style>
-      #work.subscribe .buttonSubscribe { background-color: ${buttonColor}; border-color: ${buttonColor}; }
+      # const bb = """#work.subscribe .buttonSubscribe { background-color: ${buttonColor}; border-color: ${buttonColor}; }"""
+      ${bb}
     </style>
     # end if
     # if embed:
